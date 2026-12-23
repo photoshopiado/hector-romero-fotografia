@@ -26,11 +26,10 @@ button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid #c8102e;outl
 </head>
 <body>
 <main id="player">
-  <video id="v" playsinline webkit-playsinline preload="auto"></video>
+  <video id="v" playsinline webkit-playsinline preload="auto" loop></video>
   <div id="load"></div>
   <button id="big" type="button" aria-label="Reproducir" hidden><svg viewBox="0 0 20 24" fill="#111"><path d="M0 0l20 12L0 24z"/></svg></button>
   <button id="snd" class="f" type="button" hidden>Activar sonido</button>
-  <button id="again" class="f" type="button" hidden>Ver otra vez</button>
   <p id="msg" hidden></p>
 </main>
 <script>
@@ -50,13 +49,12 @@ async function start(){
     try{await v.play()}catch(e2){if(e2.name==='NotAllowedError'){show('load',false);show('big',true)}}
   }
 }
-v.onplaying=()=>{for(const i of['load','big','again'])show(i,false)};
-v.onwaiting=()=>show('load',!v.ended);
-v.ontimeupdate=()=>{if(v.muted&&wantSound&&!v.ended&&v.currentTime>.3&&hasAudio())show('snd',true)};
-v.onended=()=>{show('load',false);show('snd',false);show('again',true)};
+v.onplaying=()=>{for(const i of['load','big'])show(i,false)};
+v.onwaiting=()=>show('load',true);
+v.ontimeupdate=()=>{if(v.muted&&wantSound&&v.currentTime>.3&&hasAudio())show('snd',true)};
 v.onerror=()=>fail('Este video ya no está disponible.');
 const replay=()=>{show('snd',false);v.muted=false;v.currentTime=0;v.play()};
-$('snd').onclick=$('again').onclick=$('big').onclick=replay;
+$('snd').onclick=$('big').onclick=replay;
 if(id){v.src='videos/'+id+'.mp4';start()}else fail('Abre el enlace completo o escanea el QR que te enviaron.');
 }
 </script>
