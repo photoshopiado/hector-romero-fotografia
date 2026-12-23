@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mis videos por enlace</title>
+<link rel="icon" href="../favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc6d3,#2b0a1c);--ink:light-dark(#2b0a1c,#ffe3ea);--card:light-dark(#fff,#43142e);--red:light-dark(#c8102e,#ff6b7d);--on:light-dark(#fff,#2b0a1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+h1,h2,p{margin:0}
+.b{min-height:46px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:700}
+.b.p{background:var(--red);border-color:var(--red);color:var(--on)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#panel{max-width:1120px;margin:auto;padding:28px 20px 56px}
+#panel header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:26px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em}
+.now{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.ph{background:#160510;border-radius:38px;padding:11px;aspect-ratio:9/17.5;width:100%;display:grid;place-items:center;color:#ffc6d3;text-align:center}
+.ph video{width:100%;height:100%;object-fit:contain;border-radius:28px;background:#000}
+.ph p{padding:20px}
+.info{display:grid;gap:16px;justify-items:start}
+#name{line-height:1.15;overflow-wrap:anywhere;font-size:clamp(22px,3vw,30px);font-weight:700;border-radius:0}
+#qr{width:min(230px,100%);border-radius:16px;background:#fff;padding:0;display:block}
+#url{background:var(--card);border-radius:10px;padding:10px 14px;overflow-wrap:anywhere;width:100%;font-size:15px;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#st{min-height:24px;font-weight:700}
+.over{outline:4px dashed var(--red);outline-offset:-10px}
+@media(max-width:640px){.now{grid-template-columns:minmax(0,1fr)}.ph{max-width:230px;margin:auto}}
+#key{max-width:640px;display:grid;gap:14px}#key ol{margin:0;padding-left:22px;display:grid;gap:8px}#key a{color:inherit;font-weight:700}
+#kf{display:grid;gap:8px;justify-items:start}#tok{width:100%;min-height:48px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main id="panel">
+  <header>
+    <h1>Un video, un enlace</h1>
+    <div class="row"><button id="add" class="b p" type="button">Subir video</button><button id="out" class="b" type="button" hidden>Cerrar sesión</button></div>
+    <input id="file" type="file" accept="video/mp4,video/quicktime,video/webm" multiple hidden>
+  </header>
+  <p id="st" role="status"></p>
+  <section id="key" hidden>
+    <h2>Conecta tu GitHub una sola vez</h2>
+    <ol>
+      <li>Abre <a id="mk" target="_blank" rel="noopener">esta página de GitHub</a> con tu cuenta.</li>
+      <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <b>hector-romero-fotografia</b>.</li>
+      <li>Revisa que en permisos diga <b>Contents: Read and write</b> y toca <b>Generate token</b>.</li>
+      <li>Copia la clave y pégala aquí. Se guarda solo en este navegador.</li>
+    </ol>
+    <form id="kf"><label for="tok">Clave de GitHub</label><input id="tok" type="password" autocomplete="off" required><button class="b p">Conectar</button></form>
+  </section>
+  <section class="now" id="now" hidden>
+    <div class="ph"><p id="none">Sube tu video o arrástralo aquí</p><video id="pv" playsinline muted loop controls hidden></video></div>
+    <div class="info" id="info" hidden>
+      <h2 id="name"></h2>
+      <canvas id="qr" width="1200" height="1200" role="img" aria-label="Código QR del video"></canvas>
+      <div id="url"></div>
+      <div class="row">
+        <button id="copy" class="b p" type="button">Copiar enlace</button>
+        <button id="save" class="b" type="button">Guardar QR</button>
+        <button id="see" class="b" type="button">Ver como invitado</button>
+        <button id="del" class="b" type="button">Borrar</button>
+      </div>
+    </div>
+  </section>
+  <style>
+  #lib{margin-top:44px}#lib h2{font-size:24px;margin-bottom:10px}
+  #list{background:var(--card);border-radius:18px;overflow:hidden}
+  #list button{display:flex;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:12px 18px;border:0;background:transparent;text-align:start}
+  #list button+button{border-top:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+  #list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#list span{flex:none}
+  #list [aria-current=true]{background:var(--red);color:var(--on)}
+  </style>
+  <section id="lib" hidden><h2>Tus videos</h2><div id="list"></div></section>
+</main>
+<script src="lib/qrcode.js"></script>
+<script>
+{
+const API='https://api.github.com/repos/photoshopiado/hector-romero-fotografia/contents/v/videos',BASE=new URL('./',location.href.split(/[?#]/)[0]).href;
+const $=i=>document.getElementById(i),show=(i,on)=>{$(i).hidden=!on},status=t=>{$('st').textContent=t},wait=t=>new Promise(r=>setTimeout(r,t));
+const store={get(){try{return localStorage.getItem('gh-videos')||''}catch(e){return this.v||''}},set(t){this.v=t;try{t?localStorage.setItem('gh-videos',t):localStorage.removeItem('gh-videos')}catch(e){}}};
+let token=store.get(),items=[],cur=null,armed=0,busy=false;
+$('mk').href='https://github.com/settings/personal-access-tokens/new?name=Videos+por+enlace&target_name=photoshopiado&expires_in=366&contents=write';
+
+async function gh(path,opt={}){
+  const r=await fetch(API+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(!r.ok){const e=new Error({401:'La clave ya no sirve. Cierra sesión y crea otra.',403:'La clave no tiene permiso para guardar en ese repositorio.',404:'No se encontró el repositorio con esa clave.'}[r.status]||'GitHub respondió con el error '+r.status+'.');e.status=r.status;throw e}
+  return r.json();
+}
+const link=x=>BASE+'?'+x.id,mb=n=>(n/1048576).toFixed(1).replace('.',',')+' MB';
+const slug=n=>n.replace(/\.\w+$/,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'video';
+const title=id=>{const t=id.replace(/-/g,' ');return t[0].toUpperCase()+t.slice(1)};
+function draw(){
+  show('lib',items.length);
+  $('list').replaceChildren(...items.map(x=>{
+    const b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('span');
+    b.type='button';n.textContent=title(x.id);s.textContent=mb(x.size);
+    b.setAttribute('aria-current',x===cur);b.append(n,s);b.onclick=()=>{pick(x);scrollTo({top:0,behavior:'smooth'})};return b;
+  }));
+}
+function pick(x){
+  cur=x||null;armed=0;$('del').textContent='Borrar';
+  show('none',!x);show('pv',!!x);show('info',!!x);
+  if(x){$('pv').src=x.local||'videos/'+x.id+'.mp4';$('name').textContent=title(x.id);$('url').textContent=link(x);qr(link(x))}else $('pv').removeAttribute('src');
+  draw();
+}
+function qr(t){
+  const q=qrcode(0,'M');q.addData(t);q.make();
+  const c=$('qr'),g=c.getContext('2d'),n=q.getModuleCount(),k=Math.floor(1200/(n+8)),o=Math.floor((1200-k*n)/2);
+  g.fillStyle='#fff';g.fillRect(0,0,1200,1200);g.fillStyle='#000';
+  for(let r=0;r<n;r++)for(let i=0;i<n;i++)if(q.isDark(r,i))g.fillRect(o+i*k,o+r*k,k,k);
+}
+// Videos pesados: se aligeran en este mismo navegador, con el mismo tamaño en píxeles.
+const HEAVY=15*1048576,MAX=32*1048576;
+async function lighten(f,k=1){
+  const M=await import('./lib/mediabunny.min.mjs');
+  const input=new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(f)}),dur=await input.computeDuration();
+  const tr=await input.getPrimaryVideoTrack(),fps=Math.min(60,Math.round((await tr.computePacketStats(120)).averagePacketRate))||30;
+  const output=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target:new M.BufferTarget()});
+  const bitrate=Math.round(Math.min(8e6,26*8388608/dur)*k);
+  const c=await M.Conversion.init({input,output,video:{codec:'avc',bitrate,frameRate:fps,forceTranscode:true}});
+  if(!c.isValid)throw new Error('formato');
+  c.onProgress=p=>status('Aligerando '+f.name+': '+Math.round(p*100)+' %. No cierres la página.');
+  await c.execute();
+  // Algunos codificadores se pasan del peso pedido: una segunda vuelta más ajustada.
+  const n=output.target.buffer.byteLength;
+  if(n>30*1048576&&k===1)return lighten(f,26*1048576/n);
+  return new File([output.target.buffer],f.name,{type:'video/mp4'});
+}
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=no;r.readAsDataURL(f)});
+async function add(files){
+  if(busy||!token||!files.length)return;busy=true;$('add').disabled=true;
+  for(const f of files){
+    if(!/^video\/(mp4|webm|quicktime)$/.test(f.type)){status(f.name+': tiene que ser un video MP4, MOV o WebM.');continue}
+    let up=f;
+    if(f.size>HEAVY||f.type!=='video/mp4'){
+      status('Aligerando '+f.name+'…');
+      try{const l=await lighten(f);if(l.size<f.size||f.type!=='video/mp4')up=l}catch(e){console.warn(e)}
+    }
+    if(up.type!=='video/mp4'||up.size>MAX){status('Este navegador no pudo aligerar '+f.name+' ('+mb(f.size)+'). Prueba en Chrome o expórtalo en MP4 de menos de 32 MB.');continue}
+    try{
+      let id=slug(f.name),n=2;while(items.some(x=>x.id===id))id=slug(f.name)+'-'+n++;
+      status('Subiendo '+f.name+'…');
+      const r=await gh('/'+id+'.mp4',{method:'PUT',body:JSON.stringify({message:'Video: '+id,content:await b64(up)})});
+      const x={id,size:up.size,sha:r.content.sha,local:URL.createObjectURL(up)};items.unshift(x);pick(x);
+      status('Subido. GitHub lo está activando, suele tardar uno o dos minutos…');
+      let live=false;for(let i=0;i<60&&!live;i++){live=await fetch('videos/'+id+'.mp4?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(r=>r.ok,()=>false);if(!live)await wait(5000)}
+      status(live?'Listo. Ya puedes enviar el enlace.':'Está subido, pero GitHub se está demorando. Prueba el enlace antes de enviarlo.');
+    }catch(e){status('No se pudo subir: '+e.message)}
+  }
+  busy=false;$('add').disabled=false;
+}
+async function boot(){
+  for(const i of['now','add','out'])show(i,!!token);show('key',!token);
+  if(!token){items=[];show('lib',false);return}
+  try{items=(await gh('')).filter(x=>/^[a-z0-9-]+\.mp4$/.test(x.name)).map(x=>({id:x.name.slice(0,-4),size:x.size,sha:x.sha}));pick(items[0])}
+  catch(e){if(e.status===404){items=[];pick()}status(e.message)}
+}
+$('kf').onsubmit=e=>{e.preventDefault();token=$('tok').value.trim();$('tok').value='';store.set(token);status('');boot()};
+$('out').onclick=()=>{token='';store.set('');status('');boot()};
+$('add').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';add(f)};
+addEventListener('dragover',e=>{e.preventDefault();$('panel').classList.add('over')});
+addEventListener('dragleave',()=>$('panel').classList.remove('over'));
+addEventListener('drop',e=>{e.preventDefault();$('panel').classList.remove('over');add([...e.dataTransfer.files])});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link(cur));status('Enlace copiado.')}catch(e){getSelection().selectAllChildren($('url'));status('Enlace seleccionado: cópialo con Ctrl+C.')}};
+$('save').onclick=()=>{const a=document.createElement('a');a.download='QR '+cur.id+'.png';a.href=$('qr').toDataURL('image/png');a.click()};
+$('see').onclick=()=>window.open(link(cur),'_blank','noopener');
+$('del').onclick=async()=>{
+  if(!armed){armed=1;$('del').textContent='Sí, borrar';status('Si lo borras, su enlace y su QR dejan de funcionar.');return}
+  const x=cur;try{await gh('/'+x.id+'.mp4',{method:'DELETE',body:JSON.stringify({message:'Borrar video: '+x.id,sha:x.sha})});items=items.filter(i=>i!==x);pick(items[0]);status('Video borrado.')}catch(e){status('No se pudo borrar: '+e.message)}
+};
+boot();
+}
+</script>
+</body>
+</html>
